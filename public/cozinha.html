@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cozinha</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f4f4f4;
+}
+
+header{
+  background:#2c2c2c;
+  color:#fff;
+  text-align:center;
+  padding:15px;
+}
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+  gap:15px;
+  padding:15px;
+}
+
+.card{
+  background:#fff;
+  border-radius:12px;
+  padding:15px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+
+.mesa{
+  font-size:18px;
+  font-weight:bold;
+  color:#28a745;
+}
+
+.nome{
+  margin-bottom:10px;
+  color:#555;
+}
+
+.itens{
+  margin-bottom:10px;
+}
+
+.total{
+  font-weight:bold;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#ff3d00;
+  color:#fff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>📋 Pedidos da Cozinha</h2>
+</header>
+
+<div class="container" id="pedidos"></div>
+
+<script>
+
+/* AGRUPAR ITENS (ex: 2x X-Salada) */
+function agrupar(itens){
+  let contagem = {}
+
+  itens.forEach(item=>{
+    contagem[item] = (contagem[item] || 0) + 1
+  })
+
+  return Object.entries(contagem).map(([nome, qtd])=>{
+    return qtd > 1 ? `${qtd}x ${nome}` : nome
+  }).join(", ")
+}
+
+/* CARREGAR PEDIDOS */
+async function carregar(){
+  let res = await fetch('http://localhost:3000/pedidos')
+  let data = await res.json()
+
+  let html = ''
+
+  data.forEach((p, index)=>{
+    html += `
+    <div class="card">
+      <div class="mesa">🪑 Mesa ${p.mesa}</div>
+      <div class="nome">👤 ${p.nome}</div>
+      <div class="itens">🍔 ${agrupar(p.itens)}</div>
+      <div class="total">💰 R$${p.total}</div>
+      <button onclick="finalizar(${index})">
+        Finalizar Pedido
+      </button>
+    </div>
+    `
+  })
+
+  document.getElementById("pedidos").innerHTML = html
+}
+
+/* FINALIZAR PEDIDO */
+async function finalizar(index){
+  await fetch('http://localhost:3000/finalizar',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({index})
+  })
+
+  carregar()
+}
+
+/* ATUALIZA AUTOMATICO */
+setInterval(carregar, 2000)
+
+carregar()
+
+</script>
+
+</body>
+</html>

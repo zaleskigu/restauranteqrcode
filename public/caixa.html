@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Caixa</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f4f4f4;
+}
+
+header{
+  background:#2c2c2c;
+  color:#fff;
+  text-align:center;
+  padding:15px;
+}
+
+.container{
+  padding:15px;
+}
+
+.mesa{
+  background:#fff;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1);
+}
+
+.nome{
+  margin-top:10px;
+  padding:10px;
+  background:#eee;
+  border-radius:8px;
+}
+
+.totalMesa{
+  margin-top:10px;
+  font-weight:bold;
+}
+
+/* BOTÃO */
+button{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#28a745;
+  color:#fff;
+  cursor:pointer;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>💰 Caixa</h2>
+</header>
+
+<div class="container" id="caixa"></div>
+
+<script>
+
+/* AGRUPAR ITENS (ex: 2x X-Salada) */
+function agrupar(itens){
+  let contagem = {}
+
+  itens.forEach(item=>{
+    contagem[item] = (contagem[item] || 0) + 1
+  })
+
+  return Object.entries(contagem).map(([nome, qtd])=>{
+    return qtd > 1 ? `${qtd}x ${nome}` : nome
+  }).join(", ")
+}
+
+/* AGRUPAR POR MESA */
+function agruparPorMesa(dados){
+  let mesas = {}
+
+  dados.forEach((p, index)=>{
+    if(!mesas[p.mesa]){
+      mesas[p.mesa] = []
+    }
+
+    mesas[p.mesa].push({ ...p, index })
+  })
+
+  return mesas
+}
+
+/* CARREGAR DADOS */
+async function carregar(){
+  let res = await fetch('http://localhost:3000/caixa')
+  let data = await res.json()
+
+  let mesas = agruparPorMesa(data)
+
+  let html = ''
+
+  Object.keys(mesas).forEach(mesa=>{
+    let totalMesa = 0
+
+    html += `<div class="mesa"><h3>🪑 Mesa ${mesa}</h3>`
+
+    mesas[mesa].forEach(p=>{
+      totalMesa += p.total
+
+      html += `
+        <div class="nome">
+          👤 ${p.nome}<br>
+          🍔 ${agrupar(p.itens)}<br>
+          💰 R$${p.total}
+          <button onclick="pagar(${p.index}, this)">
+            Marcar como Pago
+          </button>
+        </div>
+      `
+    })
+
+    html += `<div class="totalMesa">Total da mesa: R$${totalMesa}</div></div>`
+  })
+
+  document.getElementById("caixa").innerHTML = html
+}
+
+/* PAGAR COM ANIMAÇÃO */
+async function pagar(index, botao){
+
+  botao.innerText = "PAGO ✅"
+  botao.style.background = "#28a745"
+
+  await fetch('http://localhost:3000/pagar',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({index})
+  })
+
+  setTimeout(()=>{
+    carregar()
+  },1000)
+}
+
+/* ATUALIZA AUTOMATICO */
+setInterval(carregar,2000)
+carregar()
+
+</script>
+
+</body>
+</html>
