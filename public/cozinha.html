@@ -76,7 +76,7 @@ button{
 
 <script>
 
-/* AGRUPAR ITENS (ex: 2x X-Salada) */
+/* AGRUPAR ITENS */
 function agrupar(itens){
   let contagem = {}
 
@@ -91,7 +91,7 @@ function agrupar(itens){
 
 /* CARREGAR PEDIDOS */
 async function carregar(){
-  let res = await fetch('http://localhost:3000/pedidos')
+  let res = await fetch("/pedidos")
   let data = await res.json()
 
   let html = ''
@@ -113,9 +113,9 @@ async function carregar(){
   document.getElementById("pedidos").innerHTML = html
 }
 
-/* FINALIZAR PEDIDO */
+/* FINALIZAR */
 async function finalizar(index){
-  await fetch('http://localhost:3000/finalizar',{
+  await fetch('/finalizar',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({index})
@@ -124,12 +124,10 @@ async function finalizar(index){
   carregar()
 }
 
-/* ATUALIZA AUTOMATICO */
+/* AUTO UPDATE */
 setInterval(carregar, 2000)
-
 carregar()
 
 </script>
-
 </body>
 </html>

@@ -69,7 +69,7 @@ button{
 
 <script>
 
-/* AGRUPAR ITENS (ex: 2x X-Salada) */
+/* AGRUPAR ITENS */
 function agrupar(itens){
   let contagem = {}
 
@@ -97,9 +97,9 @@ function agruparPorMesa(dados){
   return mesas
 }
 
-/* CARREGAR DADOS */
+/* CARREGAR */
 async function carregar(){
-  let res = await fetch('http://localhost:3000/caixa')
+  let res = await fetch('/caixa')
   let data = await res.json()
 
   let mesas = agruparPorMesa(data)
@@ -132,13 +132,13 @@ async function carregar(){
   document.getElementById("caixa").innerHTML = html
 }
 
-/* PAGAR COM ANIMAÇÃO */
+/* PAGAR */
 async function pagar(index, botao){
 
   botao.innerText = "PAGO ✅"
   botao.style.background = "#28a745"
 
-  await fetch('http://localhost:3000/pagar',{
+  await fetch('/pagar',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify({index})
@@ -149,7 +149,7 @@ async function pagar(index, botao){
   },1000)
 }
 
-/* ATUALIZA AUTOMATICO */
+/* AUTO UPDATE */
 setInterval(carregar,2000)
 carregar()
 
